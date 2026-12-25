@@ -524,7 +524,9 @@ export class ALBProcessor extends EventProcessor<ALBProxyEvent> {
       for (const [key, values] of Object.entries(event.multiValueHeaders)) {
         if (values && Array.isArray(values)) {
           // https://www.rfc-editor.org/rfc/rfc9110.html#name-common-rules-for-defining-f
-          const sanitizedValue = sanitizeHeaderValue(values.join('; '))
+          // Repeated header lines combine with a comma. Cookie is the exception.
+          const separator = key.toLowerCase() === 'cookie' ? '; ' : ', '
+          const sanitizedValue = sanitizeHeaderValue(values.join(separator))
           headers.set(key, sanitizedValue)
         }
       }
